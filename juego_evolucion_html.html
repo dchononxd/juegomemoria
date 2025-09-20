@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧠 Memoria Evolución</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .title {
+            text-align: center;
+            font-size: 28px;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .round-info {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .question {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .memory-phase {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(76, 175, 80, 0.2);
+            border-radius: 10px;
+            border: 2px solid #4CAF50;
+        }
+
+        .memorize-text {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .countdown {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .memory-card {
+            background: linear-gradient(45deg, #4CAF50, #2E7D32);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: bold;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            border: 3px solid transparent;
+        }
+
+        .memory-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .memory-card.hidden {
+            background: linear-gradient(45deg, #757575, #616161);
+            cursor: pointer;
+            color: transparent;
+        }
+
+        .memory-card.selected {
+            border: 3px solid #FFD700;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+
+        .memory-card.correct {
+            background: linear-gradient(45deg, #4CAF50, #2E7D32);
+            animation: pulse 0.8s ease-in-out;
+        }
+
+        .memory-card.incorrect {
+            background: linear-gradient(45deg, #f44336, #d32f2f);
+            animation: shake 0.6s ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .control-btn {
+            background: linear-gradient(45deg, #FF9800, #F57C00);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .control-btn:disabled {
+            background: linear-gradient(45deg, #757575, #616161);
+            cursor: not-allowed;
+        }
+
+        .next-btn {
+            background: linear-gradient(45deg, #2196F3, #1976D2);
+        }
+
+        .result {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .final-score {
+            background: linear-gradient(45deg, #4CAF50, #2E7D32);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 20px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .final-score h2 {
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+
+        .final-score p {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .emoji {
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+
+        .instructions {
+            background: rgba(255, 193, 7, 0.2);
+            border: 2px solid #FFC107;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .title {
+                font-size: 24px;
+            }
+            
+            .memory-grid {
+                gap: 10px;
+            }
+            
+            .memory-card {
+                padding: 15px;
+                font-size: 12px;
+                min-height: 80px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">🧠 MEMORIA EVOLUCIÓN 🧬</h1>
+        
+        <div class="stats">
+            <span id="score">Puntos: 0</span>
+            <span id="round-counter">Ronda: 1/10</span>
+        </div>
+        
+        <div class="instructions">
+            📚 <strong>INSTRUCCIONES:</strong> Memoriza dónde están las respuestas, luego encuentra la correcta cuando se oculten.
+        </div>
+        
+        <div class="round-info" id="round-info">
+            🎯 Prepárate para la primera ronda...
+        </div>
+        
+        <div class="question" id="question-text">
+            Cargando pregunta...
+        </div>
+        
+        <div class="memory-phase" id="memory-phase" style="display: none;">
+            <div class="memorize-text">💭 ¡MEMORIZA las posiciones!</div>
+            <div class="countdown" id="countdown">5</div>
+        </div>
+        
+        <div class="memory-grid" id="memory-grid"></div>
+        
+        <div class="result" id="result">🚀 ¡Prepárate para ejercitar tu memoria!</div>
+        
+        <div class="controls">
+            <button class="control-btn" id="start-btn" onclick="startRound()">🎮 Comenzar Ronda</button>
+            <button class="control-btn" id="restart-btn" onclick="restartGame()" style="display: none;">🔄 Reiniciar</button>
+            <button class="control-btn next-btn" id="next-btn" onclick="nextRound()" style="display: none;">➡️ Siguiente</button>
+        </div>
+        
+        <div id="final-result" class="final-score" style="display: none;"></div>
+    </div>
+
+    <script>
+        const evolutionData = [
+            {
+                question: "¿Cuál fue el primer homínido en caminar erguido?",
+                correct: "Australopithecus afarensis",
+                options: ["Homo habilis", "Australopithecus afarensis", "Homo erectus", "Homo sapiens"]
+            },
+            {
+                question: "¿Qué estructura permite a los peces respirar bajo el agua?",
+                correct: "Branquias",
+                options: ["Pulmones", "Branquias", "Escamas", "Aletas"]
+            },
+            {
+                question: "¿Cuál es el ancestro común de todos los mamíferos?",
+                correct: "Synapsidos",
+                options: ["Dinosaurios", "Synapsidos", "Reptiles", "Anfibios"]
+            },
+            {
+                question: "¿Qué adaptación clave desarrollaron las aves para volar?",
+                correct: "Huesos huecos",
+                options: ["Músculos grandes", "Huesos huecos", "Patas largas", "Pico puntiagudo"]
+            },
+            {
+                question: "¿Por qué evolucionaron los humanos perdiendo vello corporal?",
+                correct: "Regulación térmica",
+                options: ["Clima frío", "Regulación térmica", "Vida en cuevas", "Uso de ropa"]
+            },
+            {
+                question: "¿Cuál fue la ventaja del pulgar oponible?",
+                correct: "Manipular herramientas",
+                options: ["Caminar mejor", "Manipular herramientas", "Nadar", "Trepar árboles"]
+            },
+            {
+                question: "¿Qué animales desarrollaron ecolocalización?",
+                correct: "Murciélagos y delfines",
+                options: ["Águilas", "Murciélagos y delfines", "Lobos", "Serpientes"]
+            },
+            {
+                question: "¿Cuándo apareció el Homo sapiens?",
+                correct: "Hace 300,000 años",
+                options: ["Hace 50,000 años", "Hace 300,000 años", "Hace 1 millón años", "Hace 10,000 años"]
+            },
+            {
+                question: "¿Cómo sobreviven los camellos en el desierto?",
+                correct: "Grasa en la joroba",
+                options: ["Agua en la joroba", "Grasa en la joroba", "Patas anchas", "Orejas grandes"]
+            },
+            {
+                question: "¿Qué diferencia principalmente a humanos de otros simios?",
+                correct: "Cerebro, bipedestación y herramientas",
+                options: ["Solo el cerebro", "Cerebro, bipedestación y herramientas", "Solo las herramientas", "Solo caminar erguido"]
+            }
+        ];
+
+        let currentRound = 0;
+        let score = 0;
+        let gamePhase = 'ready'; // ready, memorizing, hidden, answered
+        let selectedCard = null;
+        let correctAnswer = '';
+
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        function startRound() {
+            if (currentRound >= evolutionData.length) {
+                showFinalResults();
+                return;
+            }
+
+            const data = evolutionData[currentRound];
+            correctAnswer = data.correct;
+            
+            document.getElementById('question-text').textContent = data.question;
+            document.getElementById('round-info').textContent = `🎯 Ronda ${currentRound + 1}/10 - ¡Observa y memoriza!`;
+            document.getElementById('start-btn').style.display = 'none';
+            document.getElementById('result').textContent = '👀 Observa las respuestas y memoriza sus posiciones...';
+            
+            // Shuffle options
+            const shuffledOptions = shuffleArray(data.options);
+            createMemoryCards(shuffledOptions);
+            
+            // Start memorization phase
+            gamePhase = 'memorizing';
+            document.getElementById('memory-phase').style.display = 'block';
+            
+            startCountdown(5, () => {
+                hideCards();
+            });
+        }
+
+        function createMemoryCards(options) {
+            const grid = document.getElementById('memory-grid');
+            grid.innerHTML = '';
+            
+            options.forEach((option, index) => {
+                const card = document.createElement('div');
+                card.className = 'memory-card';
+                card.textContent = option;
+                card.dataset.option = option;
+                card.onclick = () => selectCard(card);
+                grid.appendChild(card);
+            });
+        }
+
+        function startCountdown(seconds, callback) {
+            const countdownEl = document.getElementById('countdown');
+            let remaining = seconds;
+            
+            const interval = setInterval(() => {
+                countdownEl.textContent = remaining;
+                remaining--;
+                
+                if (remaining < 0) {
+                    clearInterval(interval);
+                    callback();
+                }
+            }, 1000);
+        }
+
+        function hideCards() {
+            document.getElementById('memory-phase').style.display = 'none';
+            document.getElementById('result').textContent = '🧠 ¿Dónde estaba la respuesta correcta? ¡Haz clic en la carta!';
+            
+            const cards = document.querySelectorAll('.memory-card');
+            cards.forEach(card => {
+                card.classList.add('hidden');
+                card.textContent = '?';
+            });
+            
+            gamePhase = 'hidden';
+        }
+
+        function selectCard(card) {
+            if (gamePhase !== 'hidden') return;
+            
+            // Remove previous selection
+            if (selectedCard) {
+                selectedCard.classList.remove('selected');
+            }
+            
+            selectedCard = card;
+            card.classList.add('selected');
+            
+            // Reveal the answer
+            setTimeout(() => {
+                revealAnswer(card);
+            }, 500);
+        }
+
+        function revealAnswer(card) {
+            const cards = document.querySelectorAll('.memory-card');
+            
+            cards.forEach(c => {
+                c.textContent = c.dataset.option;
+                c.classList.remove('hidden');
+                c.onclick = null; // Disable clicking
+            });
+            
+            if (card.dataset.option === correctAnswer) {
+                card.classList.add('correct');
+                score += 10;
+                document.getElementById('result').innerHTML = `
+                    <div>🎉 ¡CORRECTO! +10 puntos</div>
+                    <div style="font-size: 14px; margin-top: 5px;">¡Excelente memoria!</div>
+                `;
+                playSuccessSound();
+            } else {
+                card.classList.add('incorrect');
+                // Highlight correct answer
+                cards.forEach(c => {
+                    if (c.dataset.option === correctAnswer) {
+                        c.classList.add('correct');
+                    }
+                });
+                
+                document.getElementById('result').innerHTML = `
+                    <div>❌ Incorrecto. La respuesta era: ${correctAnswer}</div>
+                    <div style="font-size: 14px; margin-top: 5px;">¡Sigue practicando tu memoria!</div>
+                `;
+                playErrorSound();
+            }
+            
+            document.getElementById('score').textContent = `Puntos: ${score}`;
+            gamePhase = 'answered';
+            
+            if (currentRound < evolutionData.length - 1) {
+                document.getElementById('next-btn').style.display = 'inline-block';
+            } else {
+                setTimeout(() => {
+                    showFinalResults();
+                }, 2000);
+            }
+        }
+
+        function nextRound() {
+            currentRound++;
+            selectedCard = null;
+            gamePhase = 'ready';
+            
+            document.getElementById('next-btn').style.display = 'none';
+            document.getElementById('start-btn').style.display = 'inline-block';
+            document.getElementById('start-btn').textContent = '🎮 Siguiente Ronda';
+            document.getElementById('round-counter').textContent = `Ronda: ${currentRound + 1}/10`;
+            
+            // Clear previous cards
+            document.getElementById('memory-grid').innerHTML = '';
+            
+            if (currentRound < evolutionData.length) {
+                document.getElementById('result').textContent = '🚀 ¡Prepárate para la siguiente ronda!';
+            }
+        }
+
+        function showFinalResults() {
+            document.querySelector('.question').style.display = 'none';
+            document.getElementById('memory-grid').style.display = 'none';
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('next-btn').style.display = 'none';
+            document.getElementById('start-btn').style.display = 'none';
+            document.getElementById('round-info').style.display = 'none';
+            
+            const percentage = (score / 100) * 100;
+            let emoji, message, description;
+            
+            if (percentage >= 90) {
+                emoji = "🧠";
+                message = "¡MEMORIA PERFECTA!";
+                description = "¡Tienes una memoria increíble! Dominaste la evolución.";
+            } else if (percentage >= 70) {
+                emoji = "🏆";
+                message = "¡EXCELENTE MEMORIA!";
+                description = "¡Tu memoria es muy buena! Gran conocimiento evolutivo.";
+            } else if (percentage >= 50) {
+                emoji = "🧬";
+                message = "¡BUENA MEMORIA!";
+                description = "Tienes buena memoria, sigue practicando para mejorar.";
+            } else {
+                emoji = "📚";
+                message = "¡A ENTRENAR LA MEMORIA!";
+                description = "La práctica hace al maestro. ¡Sigue ejercitando tu memoria!";
+            }
+            
+            document.getElementById('final-result').innerHTML = `
+                <div class="emoji">${emoji}</div>
+                <h2>${message}</h2>
+                <p>Puntuación Final: ${score}/100 puntos</p>
+                <p>Porcentaje: ${percentage}%</p>
+                <p style="margin-top: 15px; font-size: 16px;">${description}</p>
+            `;
+            
+            document.getElementById('final-result').style.display = 'block';
+            document.getElementById('restart-btn').style.display = 'inline-block';
+        }
+
+        function restartGame() {
+            currentRound = 0;
+            score = 0;
+            selectedCard = null;
+            gamePhase = 'ready';
+            
+            document.querySelector('.question').style.display = 'block';
+            document.getElementById('memory-grid').style.display = 'grid';
+            document.getElementById('result').style.display = 'block';
+            document.getElementById('start-btn').style.display = 'inline-block';
+            document.getElementById('start-btn').textContent = '🎮 Comenzar Ronda';
+            document.getElementById('restart-btn').style.display = 'none';
+            document.getElementById('final-result').style.display = 'none';
+            document.getElementById('round-info').style.display = 'block';
+            
+            document.getElementById('score').textContent = 'Puntos: 0';
+            document.getElementById('round-counter').textContent = 'Ronda: 1/10';
+            document.getElementById('result').textContent = '🚀 ¡Prepárate para ejercitar tu memoria!';
+            document.getElementById('round-info').textContent = '🎯 Prepárate para la primera ronda...';
+            
+            // Clear grid
+            document.getElementById('memory-grid').innerHTML = '';
+        }
+
+        function playSuccessSound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+            oscillator.frequency.setValueAtTime(1200, audioContext.currentTime + 0.1);
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.3);
+        }
+
+        function playErrorSound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(300, audioContext.currentTime);
+            oscillator.frequency.setValueAtTime(200, audioContext.currentTime + 0.1);
+            
+            gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.4);
+        }
+    </script>
+</body>
+</html>
